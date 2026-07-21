@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inventario · Sheló NABEL</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#eaf4fb">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#eaf4fb;
+    --panel:#ffffff;
+    --panel-2:#f2f9fd;
+    --line:#cfe6f5;
+    --text:#173347;
+    --muted:#6f93ab;
+    --accent:#2f8fd1;
+    --accent-2:#4fb3e0;
+    --danger:#e0574a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  header{
+    padding:22px 18px 16px;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    z-index:10;
+  }
+  header h1{
+    margin:0;
+    font-size:1.3rem;
+    letter-spacing:.5px;
+  }
+  header h1 span{color:var(--accent);}
+  header p{
+    margin:4px 0 0;
+    color:var(--muted);
+    font-size:.85rem;
+  }
+
+  .summary{
+    display:flex;
+    gap:10px;
+    padding:14px 18px 0;
+    overflow-x:auto;
+  }
+  .summary .box{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:12px 16px;
+    min-width:120px;
+    flex:1;
+  }
+  .summary .box b{
+    display:block;
+    font-size:1.15rem;
+  }
+  .summary .box span{
+    color:var(--muted);
+    font-size:.75rem;
+  }
+
+  .add-form{
+    margin:18px 18px 6px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+  }
+  .add-form h2{
+    margin:0 0 10px;
+    font-size:.95rem;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .add-form .row{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .add-form input{
+    flex:1;
+    min-width:100px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 12px;
+    color:var(--text);
+    font-size:1rem;
+  }
+  .add-form input:focus{outline:2px solid var(--accent);}
+  .add-form button{
+    background:var(--accent);
+    color:#ffffff;
+    border:none;
+    border-radius:10px;
+    padding:11px 18px;
+    font-weight:700;
+    font-size:.95rem;
+    cursor:pointer;
+  }
+
+  .list{
+    padding:14px 18px 0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .empty{
+    margin:30px 18px;
+    text-align:center;
+    color:var(--muted);
+    padding:30px 10px;
+    border:1px dashed var(--line);
+    border-radius:var(--radius);
+  }
+
+  .product{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+  }
+  .product .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .product .name{
+    font-size:1.05rem;
+    font-weight:700;
+  }
+  .product .price{
+    color:var(--accent);
+    font-size:.9rem;
+    margin-top:2px;
+  }
+  .product .del{
+    background:none;
+    border:1px solid var(--danger);
+    color:var(--danger);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:.8rem;
+    cursor:pointer;
+  }
+
+  .stats{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+  }
+  .stats .stat{
+    flex:1;
+    background:var(--panel-2);
+    border-radius:10px;
+    padding:8px 10px;
+    text-align:center;
+  }
+  .stats .stat b{
+    display:block;
+    font-size:1.1rem;
+  }
+  .stats .stat span{
+    color:var(--muted);
+    font-size:.7rem;
+  }
+
+  .qty-controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+  }
+  .qty-controls .qty-input{
+    width:64px;
+    text-align:center;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 4px;
+    color:var(--text);
+    font-size:1rem;
+  }
+  .qty-controls button{
+    border:none;
+    border-radius:8px;
+    padding:10px 14px;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    flex:1;
+  }
+  .btn-add{background:var(--accent-2);color:#ffffff;}
+  .btn-remove{background:var(--danger);color:#ffffff;}
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:.75rem;
+    margin-top:24px;
+    padding:0 18px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Inventario <span>Sheló NABEL</span></h1>
+  <p>Control de productos, existencias y ventas</p>
+</header>
+
+<div class="summary" id="summary"></div>
+
+<div class="add-form">
+  <h2>Agregar producto nuevo</h2>
+  <div class="row">
+    <input type="text" id="newName" placeholder="Nombre del producto">
+    <input type="number" id="newPrice" placeholder="Precio $" min="0" step="0.01">
+  </div>
+  <button onclick="addProduct()">Agregar producto</button>
+</div>
+
+<div class="list" id="list"></div>
+
+<footer>Los datos se guardan solo en este dispositivo.</footer>
+
+<script>
+  const STORAGE_KEY = 'shelo_nabel_inventario';
+  let products = [];
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      products = raw ? JSON.parse(raw) : [];
+    }catch(e){
+      products = [];
+    }
+  }
+
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+  }
+
+  function money(n){
+    return '$' + Number(n).toFixed(2);
+  }
+
+  function addProduct(){
+    const nameInput = document.getElementById('newName');
+    const priceInput = document.getElementById('newPrice');
+    const name = nameInput.value.trim();
+    const price = parseFloat(priceInput.value);
+
+    if(!name){
+      alert('Escribe el nombre del producto.');
+      return;
+    }
+    if(isNaN(price) || price < 0){
+      alert('Escribe un precio válido.');
+      return;
+    }
+
+    products.push({
+      id: Date.now().toString(),
+      name: name,
+      price: price,
+      stock: 0,
+      sold: 0
+    });
+
+    nameInput.value = '';
+    priceInput.value = '';
+    save();
+    render();
+  }
+
+  function deleteProduct(id){
+    const p = products.find(p => p.id === id);
+    if(!p) return;
+    if(!confirm('¿Eliminar "' + p.name + '" del inventario?')) return;
+    products = products.filter(p => p.id !== id);
+    save();
+    render();
+  }
+
+  function getQtyValue(id){
+    const el = document.getElementById('qty-' + id);
+    const v = parseInt(el.value, 10);
+    return (isNaN(v) || v <= 0) ? 1 : v;
+  }
+
+  function addStock(id){
+    const amount = getQtyValue(id);
+    const p = products.find(p => p.id === id);
+    if(!p) return;
+    p.stock += amount;
+    save();
+    render();
+  }
+
+  function removeStock(id){
+    const amount = getQtyValue(id);
+    const p = products.find(p => p.id === id);
+    if(!p) return;
+    if(amount > p.stock){
+      alert('No hay suficiente existencia. Disponible: ' + p.stock);
+      return;
+    }
+    p.stock -= amount;
+    p.sold += amount;
+    save();
+    render();
+  }
+
+  function renderSummary(){
+    const totalProducts = products.length;
+    const totalStock = products.reduce((a,p) => a + p.stock, 0);
+    const totalSold = products.reduce((a,p) => a + p.sold, 0);
+    const totalRevenue = products.reduce((a,p) => a + (p.sold * p.price), 0);
+
+    document.getElementById('summary').innerHTML = `
+      <div class="box"><b>${totalProducts}</b><span>Productos</span></div>
+      <div class="box"><b>${totalStock}</b><span>En existencia</span></div>
+      <div class="box"><b>${totalSold}</b><span>Vendidos</span></div>
+      <div class="box"><b>${money(totalRevenue)}</b><span>Total vendido</span></div>
+    `;
+  }
+
+  function render(){
+    renderSummary();
+    const list = document.getElementById('list');
+
+    if(products.length === 0){
+      list.innerHTML = '<div class="empty">Aún no hay productos.<br>Agrega el primero arriba.</div>';
+      return;
+    }
+
+    list.innerHTML = products.map(p => `
+      <div class="product">
+        <div class="top">
+          <div>
+            <div class="name">${escapeHtml(p.name)}</div>
+            <div class="price">${money(p.price)} c/u</div>
+          </div>
+          <button class="del" onclick="deleteProduct('${p.id}')">Eliminar</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>${p.stock}</b><span>Existencia</span></div>
+          <div class="stat"><b>${p.sold}</b><span>Vendido</span></div>
+          <div class="stat"><b>${money(p.sold * p.price)}</b><span>Ingreso</span></div>
+        </div>
+
+        <div class="qty-controls">
+          <input type="number" class="qty-input" id="qty-${p.id}" value="1" min="1">
+          <button class="btn-add" onclick="addStock('${p.id}')">+ Entrada</button>
+          <button class="btn-remove" onclick="removeStock('${p.id}')">− Venta</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  load();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => {
+        console.log('No se pudo registrar el service worker:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
